@@ -2,57 +2,66 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>¡Feliz Cumpleaños! 🎂</title>
   <style>
-    @import url('https://googleapis.com');
-
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
+      -webkit-tap-highlight-color: transparent;
     }
 
     body {
-      min-height: 100vh;
+      min-height: 100dvh;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 99%, #fecfef 100%);
-      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       color: #4a2c40;
       text-align: center;
       padding: 20px;
-      overflow-x: hidden;
+      overflow: hidden;
+    }
+
+    canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 10;
     }
 
     h1 {
-      font-family: 'Pacifico', cursive;
-      font-size: 2.6rem;
-      color: #d81b60;
-      margin-bottom: 10px;
-      text-shadow: 2px 2px 0px rgba(255, 255, 255, 0.7);
+      font-family: Georgia, "Times New Roman", serif;
+      font-style: italic;
+      font-size: 2.4rem;
+      color: #c2185b;
+      margin-bottom: 12px;
     }
 
     .instruccion {
-      font-size: 1rem;
-      background: rgba(255, 255, 255, 0.75);
-      padding: 8px 18px;
-      border-radius: 20px;
-      margin-bottom: 50px;
-      box-shadow: 0 4px 10px rgba(0,0,0,0.05);
-      transition: opacity 0.4s;
+      font-size: 0.95rem;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.85);
+      padding: 10px 20px;
+      border-radius: 25px;
+      margin-bottom: 45px;
+      transition: transform 0.3s ease;
     }
 
     /* --- PASTEL --- */
     .pastel-contenedor {
       position: relative;
       width: 240px;
-      height: 200px;
-      margin: 20px auto 30px;
+      height: 195px;
+      margin: 10px auto 25px;
       cursor: pointer;
       user-select: none;
+      touch-action: manipulation;
     }
 
     .plato {
@@ -63,7 +72,6 @@
       height: 14px;
       background: #ffffff;
       border-radius: 10px;
-      box-shadow: 0 6px 15px rgba(0,0,0,0.15);
     }
 
     .piso-abajo {
@@ -74,7 +82,7 @@
       height: 75px;
       background: #f48fb1;
       border-radius: 12px 12px 4px 4px;
-      box-shadow: inset 0 -10px 0 #ec407a;
+      border-bottom: 10px solid #ec407a;
     }
 
     .piso-arriba {
@@ -85,7 +93,7 @@
       height: 60px;
       background: #f8bbd0;
       border-radius: 12px 12px 0 0;
-      box-shadow: inset 0 -8px 0 #f06292;
+      border-bottom: 8px solid #f06292;
     }
 
     .betun {
@@ -93,9 +101,9 @@
       top: 0;
       left: 0;
       width: 100%;
-      height: 18px;
+      height: 16px;
       background: #fff9c4;
-      border-radius: 12px 12px 15px 15px;
+      border-radius: 12px 12px 14px 14px;
     }
 
     /* --- VELA Y FLAMA --- */
@@ -113,7 +121,6 @@
         #ff4081 10px
       );
       border-radius: 4px;
-      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
     }
 
     .pabilo {
@@ -131,12 +138,12 @@
       left: 1px;
       width: 14px;
       height: 26px;
-      background: radial-gradient(ellipse at bottom, #fff 10%, #ffeb3b 45%, #ff9800 85%, transparent 100%);
+      background: radial-gradient(ellipse at bottom, #fff 15%, #ffeb3b 50%, #ff9800 90%);
       border-radius: 50% 50% 35% 35%;
-      box-shadow: 0 0 18px #ff9800, 0 0 35px #ffeb3b;
       transform-origin: bottom center;
-      animation: parpadeo 0.8s infinite alternate;
-      transition: all 0.3s ease;
+      will-change: transform, opacity;
+      animation: parpadeo 0.7s infinite alternate;
+      transition: opacity 0.2s ease, transform 0.2s ease;
     }
 
     .flama.apagada {
@@ -147,59 +154,39 @@
 
     .humo {
       position: absolute;
-      top: -30px;
+      top: -28px;
       left: 4px;
       width: 8px;
       height: 8px;
-      background: rgba(150, 150, 150, 0.6);
+      background: rgba(120, 120, 120, 0.6);
       border-radius: 50%;
       opacity: 0;
-      pointer-events: none;
+      will-change: transform, opacity;
     }
 
     .humo.activo {
-      animation: subirHumo 1.5s ease-out forwards;
+      animation: subirHumo 1.2s ease-out forwards;
     }
 
     @keyframes parpadeo {
-      0% { transform: scale(1) rotate(-2deg); }
-      100% { transform: scale(1.08) rotate(2deg); }
+      0% { transform: scale(1) rotate(-3deg); }
+      100% { transform: scale(1.08) rotate(3deg); }
     }
 
     @keyframes subirHumo {
-      0% { opacity: 0.8; transform: translateY(0) scale(1); }
-      100% { opacity: 0; transform: translateY(-45px) scale(3); }
+      0% { opacity: 0.85; transform: translateY(0) scale(1); }
+      100% { opacity: 0; transform: translateY(-40px) scale(2.8); }
     }
 
-    /* --- BOTÓN MICRÓFONO --- */
-    .btn-mic {
-      background: #ffffff;
-      color: #d81b60;
-      border: 2px solid #d81b60;
-      padding: 10px 20px;
-      border-radius: 25px;
-      font-family: 'Poppins', sans-serif;
-      font-weight: 600;
-      font-size: 0.9rem;
-      cursor: pointer;
-      transition: all 0.25s;
-      margin-bottom: 20px;
-    }
-
-    .btn-mic:hover {
-      background: #d81b60;
-      color: #fff;
-    }
-
-    /* --- TARJETA DE FELICITACIÓN --- */
+    /* --- MENSAJE DE FELICIDADES --- */
     .carta {
       display: none;
-      max-width: 420px;
-      background: rgba(255, 255, 255, 0.92);
-      padding: 25px;
-      border-radius: 20px;
-      box-shadow: 0 10px 30px rgba(216, 27, 96, 0.2);
-      animation: aparecer 0.8s ease forwards;
+      max-width: 380px;
+      background: rgba(255, 255, 255, 0.95);
+      padding: 22px;
+      border-radius: 18px;
+      z-index: 5;
+      animation: aparecer 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
 
     .carta.visible {
@@ -207,31 +194,33 @@
     }
 
     .carta h2 {
-      color: #d81b60;
-      margin-bottom: 12px;
-      font-size: 1.4rem;
+      color: #c2185b;
+      margin-bottom: 10px;
+      font-size: 1.35rem;
     }
 
     .carta p {
-      line-height: 1.6;
-      font-size: 0.98rem;
-      color: #555;
+      line-height: 1.55;
+      font-size: 0.96rem;
+      color: #444;
     }
 
     @keyframes aparecer {
-      from { opacity: 0; transform: translateY(25px) scale(0.95); }
+      from { opacity: 0; transform: translateY(18px) scale(0.96); }
       to { opacity: 1; transform: translateY(0) scale(1); }
     }
   </style>
 </head>
 <body>
 
-  <!-- ✏️ PERSONALIZA AQUÍ EL TÍTULO -->
-  <h1>¡Feliz Cumpleaños Lunaa!</h1>
-  
-  <p class="instruccion" id="texto-guia">Pide un deseo y toca la vela para apagarla ✨</p>
+  <canvas id="confeti"></canvas>
 
-  <div class="pastel-contenedor" id="pastel" title="Toca para apagar la vela">
+  <!-- ✏️ PERSONALIZA AQUÍ EL TÍTULO -->
+  <h1>¡Feliz Cumpleaños Lunaaa!</h1>
+
+  <p class="instruccion" id="texto-guia">Pide un deseo y toca el pastel ✨</p>
+
+  <div class="pastel-contenedor" id="pastel" role="button" aria-label="Apagar vela">
     <div class="vela">
       <div class="pabilo"></div>
       <div class="flama" id="flama"></div>
@@ -242,95 +231,88 @@
     <div class="plato"></div>
   </div>
 
-  <button class="btn-mic" id="btn-mic">🎤 O activa el micrófono para soplar</button>
-
-  <!-- ✏️ PERSONALIZA AQUÍ TU MENSAJE PARA ELLA -->
+  <!-- ✏️ PERSONALIZA AQUÍ TU MENSAJE DE FELICIDADES -->
   <div class="carta" id="carta">
-    <h2>¡Que se cumplan todos tus deseos! 🎉</h2>
+    <h2>¡Muchas felicidades! 🎉</h2>
     <p>
-      Hoy es un día muy especial. Espero que te la pases increíble, 
-      que sigas brillando como siempre y que este nuevo año esté lleno de momentos súper bonitos. 
-      ¡Muchas felicidades! ❤️
+      Espero que tengas un cumpleaños increíble, lleno de alegría y momentos muy bonitos. 
+      ¡Que todos tus deseos se hagan realidad! ❤️
     </p>
   </div>
 
-  <!-- Librería ligera para el confeti -->
-  <script src="https://jsdelivr.net"></script>
-  
   <script>
     const pastel = document.getElementById('pastel');
     const flama = document.getElementById('flama');
     const humo = document.getElementById('humo');
     const carta = document.getElementById('carta');
     const textoGuia = document.getElementById('texto-guia');
-    const btnMic = document.getElementById('btn-mic');
+    const canvas = document.getElementById('confeti');
+    const ctx = canvas.getContext('2d');
 
     let velaApagada = false;
 
-    function apagarVela() {
+    function lanzarConfeti() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      const colores = ['#ff4081', '#ffeb3b', '#00e5ff', '#76ff03', '#ff9100', '#e040fb'];
+      const particulas = Array.from({ length: 90 }, () => ({
+        x: canvas.width / 2,
+        y: canvas.height * 0.45,
+        vx: (Math.random() - 0.5) * 14,
+        vy: Math.random() * -12 - 4,
+        size: Math.random() * 7 + 4,
+        color: colores[Math.floor(Math.random() * colores.length)],
+        rot: Math.random() * 360,
+        vRot: (Math.random() - 0.5) * 12
+      }));
+
+      let frames = 0;
+      function animar() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        particulas.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.35; // gravedad
+          p.vx *= 0.98;
+          p.rot += p.vRot;
+
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate((p.rot * Math.PI) / 180);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+          ctx.restore();
+        });
+
+        frames++;
+        if (frames < 150) {
+          requestAnimationFrame(animar);
+        } else {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+      }
+      animar();
+    }
+
+    function apagarVela(e) {
+      if (e) e.preventDefault();
       if (velaApagada) return;
       velaApagada = true;
 
       flama.classList.add('apagada');
       humo.classList.add('activo');
       textoGuia.textContent = '¡Deseo pedido! 🥳';
-      btnMic.style.display = 'none';
 
-      // Lanzar confeti
-      confetti({
-        particleCount: 120,
-        spread: 80,
-        origin: { y: 0.6 }
-      });
+      lanzarConfeti();
 
-      // Mostrar la tarjeta después de medio segundo
       setTimeout(() => {
         carta.classList.add('visible');
-      }, 600);
+      }, 300);
     }
 
-    // Opción 1: Apagar tocando/haciendo clic en el pastel
+    pastel.addEventListener('touchstart', apagarVela, { passive: false });
     pastel.addEventListener('click', apagarVela);
-
-    // Opción 2: Apagar soplando al micrófono
-    btnMic.addEventListener('click', async () => {
-      try {
-        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-        btnMic.textContent = '💨 ¡Ahora sopla fuerte al celular!';
-        
-        const audioContext = new (window.AudioContext || window.webkitAudioContext)();
-        const analyser = audioContext.createAnalyser();
-        const microphone = audioContext.createMediaStreamSource(stream);
-        microphone.connect(analyser);
-        analyser.fftSize = 256;
-
-        const dataArray = new Uint8Array(analyser.frequencyBinCount);
-
-        function detectarSoplido() {
-          if (velaApagada) {
-            stream.getTracks().forEach(track => track.stop());
-            return;
-          }
-          analyser.getByteFrequencyData(dataArray);
-          let suma = 0;
-          for (let i = 0; i < dataArray.length; i++) {
-            suma += dataArray[i];
-          }
-          const promedio = suma / dataArray.length;
-
-          // Si detecta un sonido fuerte (soplido), apaga la vela
-          if (promedio > 55) {
-            apagarVela();
-            stream.getTracks().forEach(track => track.stop());
-          } else {
-            requestAnimationFrame(detectarSoplido);
-          }
-        }
-        detectarSoplido();
-      } catch (err) {
-        alert('No se pudo activar el micrófono, ¡pero puedes tocar la vela para apagarla!');
-      }
-    });
   </script>
 </body>
 </html>
